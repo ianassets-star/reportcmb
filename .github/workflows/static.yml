@@ -1,0 +1,60 @@
+name: Deploy Redirect to Google Sheets
+
+on:
+  push:
+    branches: ["main"] # Ubah ke "master" jika branch utama repositori Anda bernama master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Buat file HTML Redirect
+        run: |
+          mkdir -p _site
+          
+          # 1. Buat index.html untuk redirect halaman utama
+          cat << 'EOF' > _site/index.html
+          <!DOCTYPE html>
+          <html lang="id">
+          <head>
+            <meta charset="utf-8">
+            <title>Mengalihkan ke Report SellOut CMB...</title>
+            <meta http-equiv="refresh" content="0; URL=https://docs.google.com/spreadsheets/d/e/2PACX-1vQlS3GNW1Z8YSvPdnBBuARcDy5oVJtwZdmAX8fAnNjNt9vesEZtbBNxrgpQYyTqqYIYZYzoTvgYOKT4/pubhtml">
+            <link rel="canonical" href="https://docs.google.com/spreadsheets/d/e/2PACX-1vQlS3GNW1Z8YSvPdnBBuARcDy5oVJtwZdmAX8fAnNjNt9vesEZtbBNxrgpQYyTqqYIYZYzoTvgYOKT4/pubhtml">
+            <script>
+              window.location.replace("https://docs.google.com/spreadsheets/d/e/2PACX-1vQlS3GNW1Z8YSvPdnBBuARcDy5oVJtwZdmAX8fAnNjNt9vesEZtbBNxrgpQYyTqqYIYZYzoTvgYOKT4/pubhtml");
+            </script>
+          </head>
+          <body>
+            <p>Sedang mengalihkan ke Report SellOut CMB. Jika tidak otomatis berpindah, <a href="https://docs.google.com/spreadsheets/d/e/2PACX-1vQlS3GNW1Z8YSvPdnBBuARcDy5oVJtwZdmAX8fAnNjNt9vesEZtbBNxrgpQYyTqqYIYZYzoTvgYOKT4/pubhtml">klik di sini</a>.</p>
+          </body>
+          </html>
+          EOF
+
+          # 2. Buat 404.html agar sub-path apa pun tetap mengarah ke Google Sheets
+          cp _site/index.html _site/404.html
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '_site'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
