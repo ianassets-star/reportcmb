@@ -1,8 +1,8 @@
-name: Deploy Redirect to Google Sheets
+name: Embed Google Sheets on GitHub Pages
 
 on:
   push:
-    branches: ["main"] # Ubah ke "master" jika branch utama repositori Anda bernama master
+    branches: ["main"] # Ubah ke "master" jika branch utama Anda bernama master
   workflow_dispatch:
 
 permissions:
@@ -21,30 +21,44 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Buat file HTML Redirect
+      - name: Buat file HTML Embed Fullscreen
         run: |
           mkdir -p _site
           
-          # 1. Buat index.html untuk redirect halaman utama
           cat << 'EOF' > _site/index.html
           <!DOCTYPE html>
           <html lang="id">
           <head>
             <meta charset="utf-8">
-            <title>Mengalihkan ke Report SellOut CMB...</title>
-            <meta http-equiv="refresh" content="0; URL=https://docs.google.com/spreadsheets/d/e/2PACX-1vQlS3GNW1Z8YSvPdnBBuARcDy5oVJtwZdmAX8fAnNjNt9vesEZtbBNxrgpQYyTqqYIYZYzoTvgYOKT4/pubhtml">
-            <link rel="canonical" href="https://docs.google.com/spreadsheets/d/e/2PACX-1vQlS3GNW1Z8YSvPdnBBuARcDy5oVJtwZdmAX8fAnNjNt9vesEZtbBNxrgpQYyTqqYIYZYzoTvgYOKT4/pubhtml">
-            <script>
-              window.location.replace("https://docs.google.com/spreadsheets/d/e/2PACX-1vQlS3GNW1Z8YSvPdnBBuARcDy5oVJtwZdmAX8fAnNjNt9vesEZtbBNxrgpQYyTqqYIYZYzoTvgYOKT4/pubhtml");
-            </script>
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Report SellOut CMB : Dasbor Distribusi & Penjualan CMB</title>
+            <style>
+              * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+              }
+              html, body {
+                width: 100%;
+                height: 100%;
+                overflow: hidden;
+              }
+              iframe {
+                width: 100%;
+                height: 100%;
+                border: none;
+              }
+            </style>
           </head>
           <body>
-            <p>Sedang mengalihkan ke Report SellOut CMB. Jika tidak otomatis berpindah, <a href="https://docs.google.com/spreadsheets/d/e/2PACX-1vQlS3GNW1Z8YSvPdnBBuARcDy5oVJtwZdmAX8fAnNjNt9vesEZtbBNxrgpQYyTqqYIYZYzoTvgYOKT4/pubhtml">klik di sini</a>.</p>
+            <iframe 
+              src="https://google.com" 
+              allowfullscreen>
+            </iframe>
           </body>
           </html>
           EOF
 
-          # 2. Buat 404.html agar sub-path apa pun tetap mengarah ke Google Sheets
           cp _site/index.html _site/404.html
 
       - name: Setup Pages
